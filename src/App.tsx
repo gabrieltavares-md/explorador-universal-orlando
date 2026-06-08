@@ -598,6 +598,11 @@ const SatelliteMap: React.FC<{
           <Layers size={13} /> {layer === "sat" ? "Ver ruas" : "Ver satélite"}
         </button>
       </div>
+      {park.mapNote && (
+        <p style={{ textAlign: "center", margin: "12px auto 0", maxWidth: 600, fontSize: 12, lineHeight: 1.5, color: "#fbbf24", background: "rgba(251,191,36,.08)", border: "1px solid rgba(251,191,36,.25)", borderRadius: 12, padding: "9px 13px" }}>
+          ⚠️ {park.mapNote}
+        </p>
+      )}
       <p style={{ textAlign: "center", margin: "14px 0 10px", fontSize: 12.5, color: "rgba(255,255,255,.45)" }}>
         Foto aérea real. Toque num marcador (ou num atalho abaixo) para abrir a região:
       </p>

@@ -45,6 +45,7 @@ export interface Park {
   lon: number;
   mapZoom: number;
   queueId?: number;                              // id do parque na API queue-times.com (filas ao vivo)
+  mapNote?: string;                              // aviso opcional no mapa real (ex: imagem de satelite desatualizada)
   bounds: { n: number; s: number; e: number; w: number }; // caixa geografica p/ posicionar as lands no satelite
   lands: Land[];
 }

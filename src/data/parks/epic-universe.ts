@@ -6,6 +6,7 @@ export const PARK_EPIC: Park = {
   profile: "5 mundos isolados por portais a partir do Celestial Park",
   accent: "#8b5cf6", accent2: "#4338ca", ratingLabel: "✦ NOVO · 2025",
   heroFile: "Chronos Tower Front Epic Universe.jpg", layout: "hub", lat: 28.4408, lon: -81.4479, mapZoom: 15, queueId: 334,
+  mapNote: "A imagem de satélite do Esri neste ponto é de abr/2024 — anterior à inauguração (mai/2025) — e ainda mostra a fase de obras. Use o mapa ilustrado para a planta atual do parque.",
   bounds: { n: 28.4448, s: 28.4368, e: -81.4438, w: -81.4520 },
   lands: [
     {
