@@ -323,6 +323,7 @@ const PARK_USF: Park = {
         { name: "Bake My Day", kind: "dining", note: "doces coloridos" },
       ],
       tip: "Lota cedo — as duas atracoes acumulam fila nos primeiros 30 min. Va no rope drop ou ao fim do dia.",
+      photoFile: "Minion Land.jpg",
       icon: "Glasses", accent: "#fde047", accent2: "#2563eb", pos: { x: 22, y: 76 },
     },
     {
@@ -384,6 +385,7 @@ const PARK_USF: Park = {
         { name: "Opcoes rapidas (quick service)", kind: "dining", photoQ: "World Expo food Universal Studios Florida" },
       ],
       tip: "Boa para descontrair entre rides intensas. Banheiros aqui costumam ser os menos cheios do parque.",
+      photoFile: "Men in Black Alien Attack facade.jpg",
       icon: "Rocket", accent: "#94a3b8", accent2: "#0f172a", pos: { x: 76, y: 22 },
     },
     {
@@ -473,6 +475,7 @@ const PARK_IOA: Park = {
         { name: "Wimpy's", kind: "dining", note: "hamburgueres" },
       ],
       tip: "Capa de chuva ou poncho ajudam muito. Guarde o celular em saco impermeavel.",
+      photoFile: "Islands of Adventure - Toon Lagoon (15801661201).jpg",
       icon: "Droplets", accent: "#06b6d4", accent2: "#0e7490", pos: { x: 11, y: 46 },
     },
     {
@@ -533,6 +536,7 @@ const PARK_IOA: Park = {
         { name: "Fire-Eater's Grill", kind: "dining" },
       ],
       tip: "Mythos e referencia de gastronomia em parque — vale reservar com antecedencia.",
+      photoFile: "The Lost Continent 04.jpg",
       icon: "Landmark", accent: "#0d9488", accent2: "#134e4a", pos: { x: 88, y: 48 },
     },
     {
@@ -549,6 +553,7 @@ const PARK_IOA: Park = {
         { name: "Green Eggs and Ham Cafe", kind: "dining", note: "o famoso green eggs and ham" },
       ],
       tip: "Rivaliza com a Minion Land em encanto para criancas. The Cat in the Hat e o classico imperdivel.",
+      photoFile: "Seuss Landing 03.jpg",
       icon: "Cat", accent: "#ec4899", accent2: "#7e22ce", pos: { x: 74, y: 76 },
     },
   ],
@@ -627,6 +632,7 @@ const PARK_EPIC: Park = {
         { name: "Le Gobelet Noir", kind: "dining", xy: { x: 72, y: 64 } },
       ],
       tip: "Battle at the Ministry e apontada como a melhor ride do Epic — pegue cedo ou via Express. A varinha funciona nas 3 areas Wizarding.",
+      photoFile: "Skylineof Wizarding World Ministry of Magic at night.jpg",
       icon: "Wand2", accent: "#0f766e", accent2: "#0c2e2b", pos: { x: 80, y: 62 }, shape: "street",
     },
     {
@@ -705,6 +711,9 @@ const CSS = `
 .leaflet-bar a:hover { background: rgba(20,26,40,.92); }
 .leaflet-control-attribution { background: rgba(8,11,18,.72) !important; color: rgba(255,255,255,.55) !important; font-size: 10px; }
 .leaflet-control-attribution a { color: rgba(255,255,255,.8) !important; }
+/* mapa ilustrado: cintilancia das luzes do parque */
+@keyframes uo-twinkle { 0%,100% { opacity:.35; } 50% { opacity:.95; } }
+.uo-twinkle { animation: uo-twinkle 3.2s ease-in-out infinite; }
 `;
 
 /* ===================== Componente: imagem/hero ======================== */
@@ -838,6 +847,15 @@ const smoothOpen = (pts: { x: number; y: number }[]): string => {
   return d;
 };
 
+/* vegetacao decorativa (dots verdes na faixa externa) — posicoes fixas/deterministicas */
+const VEGETATION: { x: number; y: number; r: number }[] = [
+  { x: 8, y: 12, r: 3.2 }, { x: 15, y: 6, r: 2.2 }, { x: 5, y: 30, r: 2.6 }, { x: 11, y: 22, r: 1.8 },
+  { x: 92, y: 13, r: 3.0 }, { x: 85, y: 7, r: 2.0 }, { x: 95, y: 30, r: 2.6 }, { x: 89, y: 21, r: 1.9 },
+  { x: 7, y: 70, r: 2.8 }, { x: 13, y: 90, r: 3.2 }, { x: 5, y: 82, r: 2.0 }, { x: 20, y: 95, r: 2.2 },
+  { x: 93, y: 71, r: 2.8 }, { x: 87, y: 91, r: 3.0 }, { x: 96, y: 82, r: 2.0 }, { x: 80, y: 96, r: 2.2 },
+  { x: 50, y: 4, r: 2.4 }, { x: 38, y: 6, r: 1.7 }, { x: 62, y: 6, r: 1.7 }, { x: 3, y: 52, r: 2.0 }, { x: 97, y: 50, r: 2.0 },
+];
+
 const IllustratedMap: React.FC<{ park: Park; isFav: (id: string) => boolean; onSelect: (l: Land) => void }> = ({ park, isFav, onSelect }) => {
   const hub = park.layout === "hub";
   const center = park.lands.find((l) => l.pos.x === 50 && l.pos.y === 50);
@@ -845,6 +863,7 @@ const IllustratedMap: React.FC<{ park: Park; isFav: (id: string) => boolean; onS
   const ring = byAngle(park.lands.map((l) => ({ x: l.pos.x, y: l.pos.y })));
   const promenade = smoothClosed(ring.map((p) => towardCenter(p, 0.74)));
   const lagoon = smoothClosed(ring.map((p) => towardCenter(p, 0.42)));
+  const lights = ring.map((p) => towardCenter(p, 0.6)); // luzes quentes na orla/caminhos
   return (
     <div style={{ position: "relative", width: "100%", maxWidth: 760, margin: "0 auto" }}>
       <div style={{
@@ -854,19 +873,36 @@ const IllustratedMap: React.FC<{ park: Park; isFav: (id: string) => boolean; onS
       }}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 2 }}>
           <defs>
-            <radialGradient id={`uo-water-${park.id}`} cx="42%" cy="34%" r="78%">
-              <stop offset="0%" stopColor="#2f73a8" />
-              <stop offset="68%" stopColor="#143c5e" />
-              <stop offset="100%" stopColor="#0a2740" />
+            <radialGradient id={`uo-water-${park.id}`} cx="42%" cy="32%" r="80%">
+              <stop offset="0%" stopColor="#3a86c4" />
+              <stop offset="55%" stopColor="#1a4e76" />
+              <stop offset="100%" stopColor="#08233b" />
+            </radialGradient>
+            <radialGradient id={`uo-veg-${park.id}`} cx="40%" cy="35%" r="75%">
+              <stop offset="0%" stopColor="#2f7d4f" />
+              <stop offset="100%" stopColor="#163320" />
             </radialGradient>
             <filter id={`uo-soft-${park.id}`} x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="1.5" />
             </filter>
+            <filter id={`uo-glow-${park.id}`} x="-70%" y="-70%" width="240%" height="240%">
+              <feGaussianBlur stdDeviation="4.2" />
+            </filter>
           </defs>
+
+          {/* vegetacao decorativa (faixa externa) */}
+          {VEGETATION.map((v, i) => (
+            <circle key={"veg" + i} cx={v.x} cy={v.y} r={v.r} fill={`url(#uo-veg-${park.id})`} opacity="0.55" filter={`url(#uo-soft-${park.id})`} />
+          ))}
+
+          {/* halo luminoso por tras de cada area (zona "acesa") */}
+          {worlds.map((l) => (
+            <ellipse key={l.id + "-halo"} cx={l.pos.x} cy={l.pos.y} rx="15" ry="14" fill={l.accent} opacity="0.16" filter={`url(#uo-glow-${park.id})`} />
+          ))}
 
           {/* plots organicos das lands (footprint) */}
           {worlds.map((l) => (
-            <ellipse key={l.id + "-plot"} cx={l.pos.x} cy={l.pos.y} rx="11.5" ry="11" fill={l.accent} opacity="0.32" filter={`url(#uo-soft-${park.id})`} />
+            <ellipse key={l.id + "-plot"} cx={l.pos.x} cy={l.pos.y} rx="11.5" ry="11" fill={l.accent} opacity="0.34" filter={`url(#uo-soft-${park.id})`} />
           ))}
 
           {hub ? (
@@ -889,9 +925,20 @@ const IllustratedMap: React.FC<{ park: Park; isFav: (id: string) => boolean; onS
               <path d={promenade} fill="none" stroke="rgba(255,248,228,.5)" strokeWidth="0.45" strokeDasharray="1.6 1.8" strokeLinejoin="round" />
               {/* lagoa irregular */}
               <path d={lagoon} fill={`url(#uo-water-${park.id})`} stroke="rgba(130,190,225,.38)" strokeWidth="0.6" strokeLinejoin="round" />
+              {/* brilho da agua (reflexo) */}
+              <ellipse cx="42" cy="38" rx="9" ry="5" fill="rgba(255,255,255,.10)" filter={`url(#uo-soft-${park.id})`} />
             </>
           )}
+
+          {/* luzes quentes do parque (orla / caminhos) com leve cintilancia */}
+          {lights.map((p, i) => (
+            <circle key={"light" + i} className="uo-twinkle" cx={p.x} cy={p.y} r="0.85" fill="#ffe7a8"
+              style={{ animationDelay: `${(i % 5) * 0.7}s` }} />
+          ))}
         </svg>
+
+        {/* vinheta de profundidade (sobre o SVG, atras dos marcadores) */}
+        <div style={{ position: "absolute", inset: 0, zIndex: 3, pointerEvents: "none", background: "radial-gradient(ellipse at 50% 42%, transparent 50%, rgba(4,7,12,.5) 100%)" }} />
 
         {/* rotulos centrais */}
         {!hub && (
