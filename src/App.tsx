@@ -6,11 +6,16 @@ import {
   Lightbulb, Compass, Satellite, Camera, ZoomIn, CalendarDays, Copy, Check, Route, RollerCoaster, Drama, ShoppingBag,
   Castle, Wand2, Gamepad2, Skull, Ghost, Flame, Zap, Cat, Building2,
   Clapperboard, Glasses, Rocket, Donut, Droplets, Footprints, Landmark,
-  Anchor, Ship, Sparkles, Clock, Layers, RefreshCw, ImageOff, type LucideIcon,
+  Anchor, Ship, Sparkles, Clock, Layers, RefreshCw, ImageOff,
+  FerrisWheel, Trees, Waves, Fish, Bird, Mountain, Tent, Music, Snowflake,
+  type LucideIcon,
 } from "lucide-react";
+import type { PoiKind, Intensity, Poi, Land, Park } from "./data/types";
+import { wikiOf, LAND_WIKI } from "./data/wiki";
+import { PARKS, ALL_LANDS } from "./data/parks";
 
 /* =========================================================================
-   EXPLORADOR UNIVERSAL ORLANDO  —  feito para Gabriel & Miris
+   ORLANDO EXPLORER  —  todos os parques tematicos de Orlando, regiao por regiao
    Navegacao em 3 niveis:
      1) Cards dos parques
      2) Mapa do parque (Ilustrado clicavel / Mapa real OSM / Lista)
@@ -19,56 +24,6 @@ import {
    Fotos: Wikimedia Commons (Special:FilePath) | Mapa real: OpenStreetMap
    ========================================================================= */
 
-/* ----------------------------- Tipos ----------------------------------- */
-type PoiKind = "ride" | "show" | "dining" | "landmark" | "shop" | "experience";
-type Intensity = "thrill" | "family";
-
-interface Poi {
-  name: string;
-  kind: PoiKind;
-  intensity?: Intensity; // apenas para brinquedos (subtag)
-  note?: string;
-  photoQ?: string;       // termo de busca de fotos (quando o nome nao e ideal)
-  img?: string;          // arquivo do Wikimedia Commons (foto real embutida)
-  wiki?: string;         // titulo do artigo na Wikipedia EN (busca thumbnail real em runtime)
-  queue?: string;        // nome alternativo p/ casar com a API de filas (quando difere do name)
-  xy?: { x: number; y: number }; // posicao manual no mini-mapa (%); ancorada na estrutura real
-}
-
-interface Land {
-  id: string;
-  name: string;
-  theme: string;
-  blurb: string;
-  description: string;
-  pois: Poi[];
-  tip: string;
-  photoFile?: string;
-  icon: string;
-  accent: string;
-  accent2: string;
-  pos: { x: number; y: number };
-  shape?: "loop" | "street"; // tracado do mini-mapa: circuito/praca (loop) ou corredor (street)
-}
-
-interface Park {
-  id: string;
-  name: string;
-  shortName: string;
-  tagline: string;
-  profile: string;
-  accent: string;
-  accent2: string;
-  ratingLabel: string;
-  heroFile?: string;
-  layout: "lagoon" | "hub";
-  lat: number;
-  lon: number;
-  mapZoom: number;
-  queueId?: number;                              // id do parque na API queue-times.com (filas ao vivo)
-  bounds: { n: number; s: number; e: number; w: number }; // caixa geografica p/ posicionar as lands no satelite
-  lands: Land[];
-}
 
 /* ------------------------- Helpers de URL ------------------------------ */
 const fileUrl = (file: string, width = 1200) =>
@@ -76,7 +31,7 @@ const fileUrl = (file: string, width = 1200) =>
 const filePage = (file: string) =>
   `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}`;
 const imagesSearch = (q: string) =>
-  `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q + " Universal Orlando")}`;
+  `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q + " Orlando theme park")}`;
 
 /* ----------------------- Persistencia segura --------------------------- */
 /* localStorage encapsulado: persiste no ambiente do usuario (Vercel/local)
@@ -214,63 +169,11 @@ const INTENSITY: Record<Intensity, { label: string; color: string }> = {
 const ICONS: Record<string, LucideIcon> = {
   Castle, Wand2, Gamepad2, Skull, Ghost, Flame, Zap, Cat, Building2,
   Clapperboard, Glasses, Rocket, Donut, Droplets, Footprints, Landmark,
-  Anchor, Ship, Sparkles,
+  Anchor, Ship, Sparkles, RollerCoaster, Drama,
+  FerrisWheel, Trees, Waves, Fish, Bird, Mountain, Tent, Music, Snowflake,
 };
 const iconOf = (k: string): LucideIcon => ICONS[k] ?? Sparkles;
 
-/* ----------- Curadoria de fotos reais (POI -> artigo Wikipedia) -------- */
-/* mapa central: nome exato do POI -> titulo do artigo na Wikipedia EN.
-   o PoiThumb busca a imagem principal do artigo. cobre os headliners e marcos;
-   o resto cai num placeholder tematico (e da p/ expandir so adicionando aqui). */
-const POI_WIKI: Record<string, string> = {
-  // Universal Studios Florida
-  "The Bourne Stuntacular": "The Bourne Stuntacular",
-  "Universal Orlando's Horror Make-Up Show": "Universal Orlando's Horror Make-Up Show",
-  "Despicable Me Minion Mayhem": "Despicable Me: Minion Mayhem",
-  "Revenge of the Mummy": "Revenge of the Mummy",
-  "Transformers: The Ride 3-D": "Transformers: The Ride",
-  "Race Through New York Starring Jimmy Fallon": "Race Through New York Starring Jimmy Fallon",
-  "Fast & Furious – Supercharged": "Fast & Furious: Supercharged",
-  "Harry Potter and the Escape from Gringotts": "Harry Potter and the Escape from Gringotts",
-  "Hogwarts Express – King's Cross": "Hogwarts Express (Universal Orlando Resort)",
-  "Men in Black: Alien Attack": "Men in Black: Alien Attack",
-  "The Simpsons Ride": "The Simpsons Ride",
-  // Islands of Adventure
-  "The Incredible Hulk Coaster": "The Incredible Hulk Coaster",
-  "The Amazing Adventures of Spider-Man": "The Amazing Adventures of Spider-Man",
-  "Doctor Doom's Fearfall": "Doctor Doom's Fearfall",
-  "Storm Force Accelatron": "Storm Force Accelatron",
-  "Dudley Do-Right's Ripsaw Falls": "Dudley Do-Right's Ripsaw Falls",
-  "Popeye & Bluto's Bilge-Rat Barges": "Popeye & Bluto's Bilge-Rat Barges",
-  "Skull Island: Reign of Kong": "Skull Island: Reign of Kong",
-  "Jurassic World VelociCoaster": "Jurassic World VelociCoaster",
-  "Jurassic Park River Adventure": "Jurassic Park River Adventure",
-  "Hagrid's Magical Creatures Motorbike Adventure": "Hagrid's Magical Creatures Motorbike Adventure",
-  "Harry Potter and the Forbidden Journey": "Harry Potter and the Forbidden Journey",
-  "Flight of the Hippogriff": "Flight of the Hippogriff",
-  "Hogwarts Express – Hogsmeade": "Hogwarts Express (Universal Orlando Resort)",
-  "Poseidon's Fury": "Poseidon's Fury",
-  "Castelo de Hogwarts": "The Wizarding World of Harry Potter (Islands of Adventure)",
-  "The Cat in the Hat": "The Cat in the Hat (ride)",
-  "One Fish, Two Fish, Red Fish, Blue Fish": "One Fish, Two Fish, Red Fish, Blue Fish (ride)",
-  "Caro-Seuss-el": "Caro-Seuss-el",
-  "The High in the Sky Seuss Trolley Train Ride": "The High in the Sky Seuss Trolley Train Ride!",
-  // Epic Universe
-  "Stardust Racers": "Stardust Racers",
-  "Mario Kart: Bowser's Challenge": "Mario Kart: Bowser's Challenge",
-  "Yoshi's Adventure": "Yoshi's Adventure",
-  "Harry Potter and the Battle at the Ministry": "Harry Potter and the Battle at the Ministry",
-};
-const wikiOf = (poi: Poi): string | undefined => poi.wiki ?? POI_WIKI[poi.name];
-
-/* fallback de foto do hero das lands sem photoFile (land.id -> artigo Wikipedia) */
-const LAND_WIKI: Record<string, string> = {
-  "usf-minion": "Despicable Me: Minion Mayhem",
-  "usf-worldexpo": "Men in Black: Alien Attack",
-  "ioa-toonlagoon": "Toon Lagoon",
-  "ioa-lostcontinent": "The Lost Continent (Islands of Adventure)",
-  "ioa-seuss": "Seuss Landing",
-};
 
 /* -------------------- Lightbox (visor de imagens) --------------------- */
 interface LightboxData {
@@ -283,382 +186,6 @@ interface LightboxData {
 const LightboxCtx = React.createContext<(d: LightboxData | null) => void>(() => {});
 const useLightbox = () => React.useContext(LightboxCtx);
 
-/* =========================== DADOS ===================================== */
-const PARK_USF: Park = {
-  id: "usf", name: "Universal Studios Florida", shortName: "Studios",
-  tagline: "As ruas do cinema ganham vida",
-  profile: "Simuladores, atracoes cinematograficas e Diagon Alley",
-  accent: "#fbbf24", accent2: "#b45309", ratingLabel: "★ 4.7",
-  heroFile: "Universal Studios, Orlando, Florida- Entryway Arch at Plaza of the Stars.jpg",
-  layout: "lagoon", lat: 28.4794, lon: -81.4685, mapZoom: 16, queueId: 65,
-  bounds: { n: 28.4828, s: 28.4762, e: -81.4650, w: -81.4720 },
-  lands: [
-    {
-      id: "usf-hollywood", name: "Hollywood", theme: "Era de ouro do cinema",
-      blurb: "Entrada e fachadas classicas de estudio",
-      description: "A primeira area apos a entrada, com fachadas que evocam a Hollywood classica, lojas e shows ao vivo. Tambem e palco de encontros com personagens.",
-      pois: [
-        { name: "The Bourne Stuntacular", kind: "show", note: "espetaculo de dubles ao vivo" },
-        { name: "Universal Orlando's Horror Make-Up Show", kind: "show", note: "efeitos especiais com humor" },
-        { name: "Universal Globe (fonte da entrada)", kind: "landmark", note: "o globo giratorio classico da Universal", photoQ: "Universal Studios Florida globe entrance" },
-        { name: "Plaza of the Stars Arch", kind: "landmark", note: "arco de entrada do parque", photoQ: "Plaza of the Stars arch Universal Studios" },
-        { name: "Universal Studios Store", kind: "shop", note: "a maior loja do parque" },
-        { name: "Mel's Drive-In", kind: "dining", note: "diner anos 1950" },
-        { name: "Schwab's Pharmacy", kind: "dining", note: "sorvetes e lanches" },
-      ],
-      tip: "Otima para shows a tarde e fotos classicas sob o arco do Plaza of the Stars.",
-      photoFile: "Universal Studios, Orlando, Florida- Entryway Arch at Plaza of the Stars.jpg",
-      icon: "Clapperboard", accent: "#f59e0b", accent2: "#7c2d12", pos: { x: 50, y: 87 },
-    },
-    {
-      id: "usf-minion", name: "Minion Land", theme: "Meu Malvado Favorito (Illumination)",
-      blurb: "Minions, energia e humor perto da entrada",
-      description: "Reimaginada em 2023 sobre a antiga Production Central, e dedicada ao universo dos Minions, com atracoes de simulador e jogo interativo.",
-      pois: [
-        { name: "Despicable Me Minion Mayhem", kind: "ride", intensity: "family", note: "simulador de movimento" },
-        { name: "Illumination's Villain-Con Minion Blast", kind: "ride", intensity: "family", note: "jogo de tiro interativo" },
-        { name: "Casa do Gru (fachada)", kind: "landmark", note: "a casa do vilao — fachada da atracao", photoQ: "Gru house Minion Land Universal" },
-        { name: "Super Silly Stuff", kind: "shop", note: "loja tematica dos Minions" },
-        { name: "Minion Cafe", kind: "dining" },
-        { name: "Bake My Day", kind: "dining", note: "doces coloridos" },
-      ],
-      tip: "Lota cedo — as duas atracoes acumulam fila nos primeiros 30 min. Va no rope drop ou ao fim do dia.",
-      photoFile: "Minion Land.jpg",
-      icon: "Glasses", accent: "#fde047", accent2: "#2563eb", pos: { x: 22, y: 76 },
-    },
-    {
-      id: "usf-newyork", name: "New York", theme: "Manhattan cinematografica",
-      blurb: "Revenge of the Mummy e Transformers",
-      description: "Reproduz ruas de Nova York e abriga dois headliners do parque, alem de fachadas extremamente detalhadas.",
-      pois: [
-        { name: "Revenge of the Mummy", kind: "ride", intensity: "thrill", note: "coaster indoor — referencia do genero" },
-        { name: "Transformers: The Ride 3-D", kind: "ride", intensity: "thrill", note: "simulador de alta intensidade" },
-        { name: "Race Through New York Starring Jimmy Fallon", kind: "ride", intensity: "family" },
-        { name: "Fachadas cenograficas de Nova York", kind: "landmark", note: "ruas que recriam Manhattan", photoQ: "New York facades Universal Studios Florida" },
-        { name: "Finnegan's Bar & Grill", kind: "dining", note: "pub irlandes" },
-        { name: "Louie's Italian Restaurant", kind: "dining" },
-      ],
-      tip: "Revenge of the Mummy e uma das melhores montanhas-russas indoor que existem — pegue cedo.",
-      photoFile: "Revenge of the Mummy (Universal Studios Florida) facade.jpg",
-      icon: "Building2", accent: "#64748b", accent2: "#1e293b", pos: { x: 12, y: 50 },
-    },
-    {
-      id: "usf-sanfrancisco", name: "San Francisco", theme: "Orla de Sao Francisco",
-      blurb: "Area tranquila e jantar a beira da lagoa",
-      description: "Uma area menor, conhecida pela orla e pelos restaurantes com vista para a lagoa central. Abriga uma atracao da franquia Fast & Furious.",
-      pois: [
-        { name: "Fast & Furious – Supercharged", kind: "ride", intensity: "family", note: "ride de tela com efeitos" },
-        { name: "Orla de San Francisco (Fisherman's Wharf)", kind: "landmark", note: "cenografia da orla", photoQ: "San Francisco waterfront Universal Studios Florida" },
-        { name: "Lombard's Seafood Grille", kind: "dining", note: "frutos do mar, vista da lagoa" },
-        { name: "Chez Alcatraz", kind: "dining", note: "bar a beira-lagoa" },
-        { name: "San Francisco Pastry Co.", kind: "dining" },
-      ],
-      tip: "Melhor lugar para um jantar com vista da lagoa — Lombard's e o destaque.",
-      icon: "Ship", accent: "#0ea5e9", accent2: "#0c4a6e", pos: { x: 26, y: 20 },
-    },
-    {
-      id: "usf-diagon", name: "Wizarding World – Diagon Alley", theme: "Harry Potter (Londres magica)",
-      blurb: "O coracao emocional do parque",
-      description: "Uma rua bruxesca escondida atras da Londres trouxa, ancorada pelo banco Gringotts. Varinhas interativas acionam feiticos por toda a area.",
-      pois: [
-        { name: "Harry Potter and the Escape from Gringotts", kind: "ride", intensity: "thrill", note: "dark ride multissensorial" },
-        { name: "Hogwarts Express – King's Cross", kind: "ride", intensity: "family", note: "conecta a Hogsmeade (Park-to-Park)" },
-        { name: "Dragao do Gringotts", kind: "landmark", note: "no topo do banco — cospe fogo periodicamente", photoQ: "Gringotts dragon Diagon Alley fire" },
-        { name: "Knockturn Alley", kind: "landmark", note: "beco sombrio escondido", photoQ: "Knockturn Alley Diagon Alley Universal" },
-        { name: "Ollivanders – escolha da varinha", kind: "experience", note: "cerimonia da varinha" },
-        { name: "Weasleys' Wizard Wheezes", kind: "shop", note: "logros dos gemeos Weasley" },
-        { name: "Borgin and Burkes", kind: "shop", note: "Artes das Trevas (Knockturn Alley)" },
-        { name: "The Leaky Cauldron", kind: "dining", note: "comida britanica" },
-        { name: "Florean Fortescue's Ice-Cream", kind: "dining", note: "sorvetes tematicos" },
-        { name: "Eternelle's Elixir (Butterbeer)", kind: "dining", note: "Butterbeer e elixires" },
-      ],
-      tip: "Reserve tempo extra: a imersao e absurda. Pegue Gringotts cedo e teste a varinha nos pontos de feitico de Knockturn Alley.",
-      photoFile: "Knockturn Alley of Diagon Alley.JPG",
-      icon: "Wand2", accent: "#7c3aed", accent2: "#2e1065", pos: { x: 52, y: 12 },
-    },
-    {
-      id: "usf-worldexpo", name: "World Expo", theme: "Futurismo / Men in Black",
-      blurb: "Men in Black: Alien Attack",
-      description: "Area de estetica futurista cujo destaque e um jogo interativo onde voce dispara contra aliens a bordo de um veiculo.",
-      pois: [
-        { name: "Men in Black: Alien Attack", kind: "ride", intensity: "family", note: "jogo interativo, diversao sem sustos" },
-        { name: "Opcoes rapidas (quick service)", kind: "dining", photoQ: "World Expo food Universal Studios Florida" },
-      ],
-      tip: "Boa para descontrair entre rides intensas. Banheiros aqui costumam ser os menos cheios do parque.",
-      photoFile: "Men in Black Alien Attack facade.jpg",
-      icon: "Rocket", accent: "#94a3b8", accent2: "#0f172a", pos: { x: 76, y: 22 },
-    },
-    {
-      id: "usf-springfield", name: "Springfield U.S.A.", theme: "Os Simpsons",
-      blurb: "A cidade de Homer ganha vida",
-      description: "A cidade ficticia dos Simpsons recriada com Moe's Tavern, Kwik-E-Mart e o iconico Lard Lad. O destaque e um simulador em domo IMAX.",
-      pois: [
-        { name: "The Simpsons Ride", kind: "ride", intensity: "family", note: "simulador em domo IMAX" },
-        { name: "Kang & Kodos' Twirl 'n' Hurl", kind: "ride", intensity: "family" },
-        { name: "Lard Lad (estatua do donut)", kind: "landmark", note: "estatua gigante segurando um donut", photoQ: "Lard Lad statue Springfield Universal" },
-        { name: "Kwik-E-Mart", kind: "shop", note: "a loja-conveniencia do Apu" },
-        { name: "Krusty Burger", kind: "dining" },
-        { name: "Moe's Tavern (Duff Beer)", kind: "dining", note: "peca um Flaming Moe" },
-        { name: "Lard Lad Donuts", kind: "dining", note: "o donut rosa gigante" },
-        { name: "Bumblebee Man's Taco Truck", kind: "dining" },
-      ],
-      tip: "Para fas da serie: coma no Fast Food Boulevard e peca um Flaming Moe no Moe's Tavern.",
-      icon: "Donut", accent: "#f59e0b", accent2: "#1e3a8a", pos: { x: 88, y: 50 },
-    },
-    {
-      id: "usf-dreamworks", name: "DreamWorks Land", theme: "Shrek, Trolls, Kung Fu Panda",
-      blurb: "Foco em familias e criancas",
-      description: "Area mais nova (substituiu a KidZone) dedicada as franquias DreamWorks, com rides suaves, areas de brincar e encontros com personagens.",
-      pois: [
-        { name: "Atracoes e play areas DreamWorks", kind: "experience", note: "rides suaves e areas de brincar", photoQ: "DreamWorks Land Universal Orlando" },
-        { name: "Encontros com personagens", kind: "experience", note: "Shrek, Trolls, Kung Fu Panda", photoQ: "DreamWorks Land characters Universal" },
-        { name: "Quiosques e opcoes rapidas", kind: "dining", photoQ: "DreamWorks Land food Universal" },
-      ],
-      tip: "Zona de planejamento importante se a viagem incluir criancas pequenas.",
-      icon: "Sparkles", accent: "#65a30d", accent2: "#14532d", pos: { x: 74, y: 78 },
-    },
-  ],
-};
-
-const PARK_IOA: Park = {
-  id: "ioa", name: "Universal Islands of Adventure", shortName: "Islands",
-  tagline: "O parque das montanhas-russas",
-  profile: "Coasters de classe mundial, Hogsmeade e Jurassic Park",
-  accent: "#10b981", accent2: "#065f46", ratingLabel: "★ 4.7",
-  heroFile: "Universal-Islands-of-Adventure-Harry-Potter-Castle-8892i.jpg",
-  layout: "lagoon", lat: 28.4717, lon: -81.4702, mapZoom: 16, queueId: 64,
-  bounds: { n: 28.4752, s: 28.4683, e: -81.4662, w: -81.4740 },
-  lands: [
-    {
-      id: "ioa-portofentry", name: "Port of Entry", theme: "Bazar de boas-vindas",
-      blurb: "A entrada — lojas e o farol",
-      description: "O portico de entrada em estilo bazar, com lojas, padaria e o restaurante Confisco Grille. E onde o dia comeca.",
-      pois: [
-        { name: "Pharos Lighthouse (farol)", kind: "landmark", note: "o farol que marca a entrada", photoQ: "Port of Entry lighthouse Islands of Adventure" },
-        { name: "Islands of Adventure Trading Company", kind: "shop", note: "a maior loja do parque" },
-        { name: "Confisco Grille", kind: "dining", note: "cardapio variado" },
-        { name: "Croissant Moon Bakery", kind: "dining" },
-        { name: "Cinnabon", kind: "dining" },
-      ],
-      tip: "Nao corra na entrada. Baixe o app Universal Orlando — mapa, GPS e filas em tempo real.",
-      photoFile: "Universal-Islands-of-Adventure-Lighthouse-9068.jpg",
-      icon: "Anchor", accent: "#ca8a04", accent2: "#422006", pos: { x: 50, y: 87 },
-    },
-    {
-      id: "ioa-marvel", name: "Marvel Super Hero Island", theme: "Quadrinhos Marvel",
-      blurb: "Hulk, Spider-Man e Doctor Doom",
-      description: "Ambientada como uma HQ da Marvel (cores vibrantes e angulos exagerados), reune quatro atracoes, incluindo dois headliners de coaster e dark ride.",
-      pois: [
-        { name: "The Incredible Hulk Coaster", kind: "ride", intensity: "thrill", note: "lancamento e inversoes" },
-        { name: "The Amazing Adventures of Spider-Man", kind: "ride", intensity: "thrill", note: "dark ride 3-D aclamada" },
-        { name: "Doctor Doom's Fearfall", kind: "ride", intensity: "thrill", note: "torre de 61 m" },
-        { name: "Storm Force Accelatron", kind: "ride", intensity: "family", note: "xicaras giratorias" },
-        { name: "Estatuas dos super-herois", kind: "landmark", note: "estatuas e fachadas estilo HQ", photoQ: "Marvel Super Hero Island statues" },
-        { name: "Comic Book Shop", kind: "shop", note: "quadrinhos e colecionaveis" },
-        { name: "Cafe 4", kind: "dining", note: "pizza e massa" },
-        { name: "Captain America Diner", kind: "dining" },
-      ],
-      tip: "Hulk e Spider-Man sao headliners. No Hulk, armarios sao obrigatorios (politica rigida de itens soltos).",
-      photoFile: "Marvel Super Hero Island 2.jpg",
-      icon: "Zap", accent: "#dc2626", accent2: "#1e3a8a", pos: { x: 20, y: 74 },
-    },
-    {
-      id: "ioa-toonlagoon", name: "Toon Lagoon", theme: "Tirinhas de quadrinhos",
-      blurb: "Voce VAI se molhar",
-      description: "Homenagem as tirinhas classicas (Popeye, Dudley Do-Right), com duas atracoes aquaticas garantidoras de roupa encharcada.",
-      pois: [
-        { name: "Dudley Do-Right's Ripsaw Falls", kind: "ride", intensity: "family", note: "queda d'agua — molha" },
-        { name: "Popeye & Bluto's Bilge-Rat Barges", kind: "ride", intensity: "family", note: "boia em corredeiras — encharca" },
-        { name: "Estatua do Popeye", kind: "landmark", note: "marco fotografico da area", photoQ: "Popeye statue Toon Lagoon" },
-        { name: "Blondie's", kind: "dining", note: "sanduiches Dagwood" },
-        { name: "Comic Strip Cafe", kind: "dining" },
-        { name: "Wimpy's", kind: "dining", note: "hamburgueres" },
-      ],
-      tip: "Capa de chuva ou poncho ajudam muito. Guarde o celular em saco impermeavel.",
-      photoFile: "Islands of Adventure - Toon Lagoon (15801661201).jpg",
-      icon: "Droplets", accent: "#06b6d4", accent2: "#0e7490", pos: { x: 11, y: 46 },
-    },
-    {
-      id: "ioa-skullisland", name: "Skull Island: Reign of Kong", theme: "King Kong",
-      blurb: "Expedicao a ilha de Kong",
-      description: "Uma area imersiva ancorada por uma unica atracao: um veiculo de expedicao encara criaturas hostis e o proprio Kong em cenas intensas.",
-      pois: [
-        { name: "Skull Island: Reign of Kong", kind: "ride", intensity: "family", note: "dark ride — cenas intensas" },
-        { name: "Portao do templo (Skull Island)", kind: "landmark", note: "o portao monumental de entrada", photoQ: "Skull Island Reign of Kong temple entrance" },
-      ],
-      tip: "Pode assustar criancas pequenas (criaturas e sustos). Avalie antes de entrar com os pequenos.",
-      icon: "Skull", accent: "#3f3f46", accent2: "#18181b", pos: { x: 26, y: 18 },
-    },
-    {
-      id: "ioa-jurassic", name: "Jurassic Park", theme: "Jurassic Park / Jurassic World",
-      blurb: "VelociCoaster — entre as melhores do mundo",
-      description: "A ilha dos dinossauros, com a aclamada VelociCoaster (155 ft, ~113 km/h, 4 inversoes) e atracoes para todas as idades.",
-      pois: [
-        { name: "Jurassic World VelociCoaster", kind: "ride", intensity: "thrill", note: "2 lancamentos, 4 inversoes" },
-        { name: "Jurassic Park River Adventure", kind: "ride", intensity: "family", note: "reabertura prevista p/ nov/2026" },
-        { name: "Raptor Encounter", kind: "experience", note: "encontro cara a cara com um Velociraptor", photoQ: "Raptor Encounter Jurassic Park Universal" },
-        { name: "Jurassic Park Arch (portao)", kind: "landmark", note: "o iconico portao do filme", photoQ: "Jurassic Park gates Islands of Adventure" },
-        { name: "Jurassic Outfitters", kind: "shop", note: "loja tematica" },
-        { name: "Thunder Falls Terrace", kind: "dining", note: "grelhados, vista da queda" },
-        { name: "Pizza Predattoria", kind: "dining" },
-      ],
-      tip: "VelociCoaster logo apos Hagrid's, no rope drop. Armarios obrigatorios. Confira a reabertura do River Adventure (~nov/2026).",
-      photoFile: "Islands of Adventure Orlando (51149417278).jpg",
-      icon: "Footprints", accent: "#16a34a", accent2: "#14532d", pos: { x: 50, y: 11 },
-    },
-    {
-      id: "ioa-hogsmeade", name: "Wizarding World – Hogsmeade", theme: "Harry Potter (vila + Hogwarts)",
-      blurb: "O castelo de Hogwarts e Hagrid's",
-      description: "A vila bruxesca nevada ao pe do castelo de Hogwarts. Reune a ride mais concorrida do parque e a passagem pelo interior do castelo.",
-      pois: [
-        { name: "Hagrid's Magical Creatures Motorbike Adventure", kind: "ride", intensity: "thrill", note: "7 lancamentos, ~80 km/h" },
-        { name: "Harry Potter and the Forbidden Journey", kind: "ride", intensity: "thrill", note: "dentro do castelo" },
-        { name: "Flight of the Hippogriff", kind: "ride", intensity: "family", note: "coaster familia" },
-        { name: "Hogwarts Express – Hogsmeade", kind: "ride", intensity: "family" },
-        { name: "Castelo de Hogwarts", kind: "landmark", note: "o marco mais fotografado do parque", photoQ: "Hogwarts Castle Islands of Adventure" },
-        { name: "Ollivanders (Hogsmeade)", kind: "experience", note: "cerimonia da varinha" },
-        { name: "Honeydukes", kind: "shop", note: "doces bruxos (sapos de chocolate)" },
-        { name: "Three Broomsticks", kind: "dining", note: "comida britanica" },
-        { name: "Hog's Head Pub (Butterbeer)", kind: "dining", note: "Butterbeer" },
-      ],
-      tip: "Hagrid's e o alvo no 1 no Early Park Admission / rope drop. Melhor foto do castelo: na ponte de madeira da entrada.",
-      photoFile: "Universal-Islands-of-Adventure-Harry-Potter-Castle-8892i.jpg",
-      icon: "Castle", accent: "#6366f1", accent2: "#1e1b4b", pos: { x: 76, y: 20 },
-    },
-    {
-      id: "ioa-lostcontinent", name: "The Lost Continent", theme: "Mito e misterio antigos",
-      blurb: "Poseidon's Fury e o Mythos",
-      description: "Area de estetica mitica e arquitetura ancestral. Abriga um show de efeitos e um dos restaurantes mais premiados de parques tematicos.",
-      pois: [
-        { name: "Poseidon's Fury", kind: "show", note: "show de efeitos especiais" },
-        { name: "Mystic Fountain (fonte falante)", kind: "landmark", note: "fonte interativa que conversa e molha", photoQ: "Mystic Fountain Lost Continent" },
-        { name: "Mythos Restaurant", kind: "dining", note: "premiado — vale reservar" },
-        { name: "Fire-Eater's Grill", kind: "dining" },
-      ],
-      tip: "Mythos e referencia de gastronomia em parque — vale reservar com antecedencia.",
-      photoFile: "The Lost Continent 04.jpg",
-      icon: "Landmark", accent: "#0d9488", accent2: "#134e4a", pos: { x: 88, y: 48 },
-    },
-    {
-      id: "ioa-seuss", name: "Seuss Landing", theme: "Dr. Seuss",
-      blurb: "Cores e diversao para todas as idades",
-      description: "Um mundo ludico inspirado nos livros do Dr. Seuss, onde 'nao existem linhas retas'. Perfeito para familias.",
-      pois: [
-        { name: "The Cat in the Hat", kind: "ride", intensity: "family", note: "dark ride classica" },
-        { name: "One Fish, Two Fish, Red Fish, Blue Fish", kind: "ride", intensity: "family" },
-        { name: "Caro-Seuss-el", kind: "ride", intensity: "family", note: "carrossel de criaturas Seuss" },
-        { name: "The High in the Sky Seuss Trolley Train Ride", kind: "ride", intensity: "family" },
-        { name: "Arquitetura curva do Dr. Seuss", kind: "landmark", note: "nenhuma linha reta — marco visual", photoQ: "Seuss Landing architecture Islands of Adventure" },
-        { name: "Circus McGurkus Cafe Stoo-pendous", kind: "dining" },
-        { name: "Green Eggs and Ham Cafe", kind: "dining", note: "o famoso green eggs and ham" },
-      ],
-      tip: "Rivaliza com a Minion Land em encanto para criancas. The Cat in the Hat e o classico imperdivel.",
-      photoFile: "Seuss Landing 03.jpg",
-      icon: "Cat", accent: "#ec4899", accent2: "#7e22ce", pos: { x: 74, y: 76 },
-    },
-  ],
-};
-
-const PARK_EPIC: Park = {
-  id: "epic", name: "Universal Epic Universe", shortName: "Epic",
-  tagline: "O parque mais imersivo ja construido",
-  profile: "5 mundos isolados por portais a partir do Celestial Park",
-  accent: "#8b5cf6", accent2: "#4338ca", ratingLabel: "✦ NOVO · 2025",
-  heroFile: "Chronos Tower Front Epic Universe.jpg", layout: "hub", lat: 28.4408, lon: -81.4479, mapZoom: 15, queueId: 334,
-  bounds: { n: 28.4448, s: 28.4368, e: -81.4438, w: -81.4520 },
-  lands: [
-    {
-      id: "epic-celestial", name: "Celestial Park", theme: "Hub central cosmico (tema original Universal)",
-      blurb: "O hub — jardins, fontes e Stardust Racers",
-      description: "O coracao do parque: jardins, lagos e fontes que 'devolvem o parque ao parque tematico'. Daqui partem os portais para os outros quatro mundos.",
-      pois: [
-        { name: "Stardust Racers", kind: "ride", intensity: "thrill", note: "coaster de lancamento duplo, ~100 km/h", xy: { x: 18, y: 32 } },
-        { name: "Constellation Carousel", kind: "ride", intensity: "family", note: "carrossel tematico Via Lactea", xy: { x: 50, y: 72 } },
-        { name: "Astronomica", kind: "experience", note: "area de agua infantil (bussola gigante)", xy: { x: 80, y: 50 } },
-        { name: "Fontes coreografadas do Celestial Park", kind: "landmark", note: "o coracao cenico do parque", photoQ: "Celestial Park fountains Epic Universe", xy: { x: 50, y: 46 } },
-        { name: "Atlantic", kind: "dining", note: "frutos do mar (fine dining)", xy: { x: 26, y: 64 } },
-        { name: "Blue Dragon", kind: "dining", note: "pan-asiatico", xy: { x: 74, y: 70 } },
-        { name: "Pizza Moon", kind: "dining", xy: { x: 82, y: 28 } },
-      ],
-      tip: "Faca de noite — a iluminacao e deslumbrante. Stardust Racers e imperdivel para quem curte coaster.",
-      photoFile: "Celestial Park.jpg",
-      icon: "Sparkles", accent: "#6d28d9", accent2: "#4338ca", pos: { x: 50, y: 50 }, shape: "street",
-    },
-    {
-      id: "epic-nintendo", name: "Super Nintendo World", theme: "Mario, Donkey Kong & cia.",
-      blurb: "Entre no cano verde do Reino do Cogumelo",
-      description: "Um mundo Nintendo jogavel de verdade, com pulseiras Power-Up Band que registram moedas e minigames pela area toda.",
-      pois: [
-        { name: "Mario Kart: Bowser's Challenge", kind: "ride", intensity: "family", note: "dark ride com realidade aumentada", xy: { x: 70, y: 32 } },
-        { name: "Mine-Cart Madness", kind: "ride", intensity: "thrill", note: "coaster Donkey Kong (Boom Coaster)", xy: { x: 84, y: 54 } },
-        { name: "Yoshi's Adventure", kind: "ride", intensity: "family", xy: { x: 32, y: 40 } },
-        { name: "Peach's Castle (fachada)", kind: "landmark", note: "fachada iconica ao fundo, elevada", photoQ: "Peach Castle Super Nintendo World", xy: { x: 40, y: 22 } },
-        { name: "Bowser's Castle (fachada)", kind: "landmark", note: "abriga o Mario Kart (ao fundo)", photoQ: "Bowser Castle Super Nintendo World", xy: { x: 66, y: 22 } },
-        { name: "Power-Up Band (moedas e minigames)", kind: "experience", note: "pulseira interativa pela land", xy: { x: 50, y: 50 } },
-        { name: "1-Up Factory", kind: "shop", note: "loja oficial da area", xy: { x: 24, y: 64 } },
-        { name: "Toadstool Cafe", kind: "dining", note: "pratos tematicos a la carte", xy: { x: 58, y: 70 } },
-        { name: "Yoshi's Snack Island", kind: "dining", xy: { x: 80, y: 72 } },
-      ],
-      tip: "Rope-drop aqui pelo Mario Kart. Use a Power-Up Band para jogar e ative Mine-Cart Madness cedo (fila costuma passar de 2h).",
-      photoFile: "Entrance to Super Nintendo World.jpg",
-      icon: "Gamepad2", accent: "#ef4444", accent2: "#15803d", pos: { x: 20, y: 62 }, shape: "loop",
-    },
-    {
-      id: "epic-berk", name: "How to Train Your Dragon – Isle of Berk", theme: "Como Treinar o Seu Dragao",
-      blurb: "A maior e mais family-friendly das lands",
-      description: "Uma vila Viking 'viva', considerada a maior e mais voltada a familia do Epic, com dragoes por toda parte e gastronomia que viralizou.",
-      pois: [
-        { name: "Hiccup's Wing Gliders", kind: "ride", intensity: "family", note: "coaster familia lancado", xy: { x: 28, y: 34 } },
-        { name: "Dragon Racer's Rally", kind: "ride", intensity: "thrill", note: "flat ride Sky Fly", xy: { x: 72, y: 32 } },
-        { name: "Fyre Drill", kind: "ride", intensity: "family", note: "barco interativo (na agua)", xy: { x: 50, y: 26 } },
-        { name: "Vila Viking de Berk", kind: "landmark", note: "vila central, sobre a lagoa", photoQ: "Isle of Berk Epic Universe", xy: { x: 50, y: 54 } },
-        { name: "Spit Fyre Grill", kind: "dining", note: "o PB&J Mac & Cheese viralizou", xy: { x: 28, y: 68 } },
-        { name: "Mead Hall", kind: "dining", xy: { x: 72, y: 68 } },
-      ],
-      tip: "Experimente o PB&J Mac & Cheese do Spit Fyre Grill — virou febre. Otima land para equilibrar o dia com a familia.",
-      photoFile: "How to Train Your Dragon - Isle of Berk - 54563945175.jpg",
-      icon: "Flame", accent: "#0ea5e9", accent2: "#c2410c", pos: { x: 79, y: 30 }, shape: "loop",
-    },
-    {
-      id: "epic-ministry", name: "Wizarding World – Ministry of Magic", theme: "Harry Potter (Paris 1920 + Londres 1990)",
-      blurb: "A melhor ride do Epic, por consenso",
-      description: "Cenografia que alterna a Paris bruxa dos anos 1920 (Place Cachee) e a Londres dos anos 1990, ancorada pela atracao mais elogiada do parque.",
-      pois: [
-        { name: "Harry Potter and the Battle at the Ministry", kind: "ride", intensity: "thrill", note: "dark ride omnidirecional (ao fundo)", xy: { x: 50, y: 24 } },
-        { name: "Le Cirque Arcanus", kind: "show", note: "teatro ao vivo com Newt Scamander", xy: { x: 76, y: 38 } },
-        { name: "Place Cachee (Paris bruxa, 1920)", kind: "landmark", note: "praca bruxa parisiense (centro)", photoQ: "Place Cachee Ministry of Magic Epic Universe", xy: { x: 50, y: 50 } },
-        { name: "Varinha interativa", kind: "experience", note: "funciona nas 3 areas Wizarding", xy: { x: 28, y: 44 } },
-        { name: "Cafe L'air de la Sirene", kind: "dining", xy: { x: 30, y: 66 } },
-        { name: "Le Gobelet Noir", kind: "dining", xy: { x: 72, y: 64 } },
-      ],
-      tip: "Battle at the Ministry e apontada como a melhor ride do Epic — pegue cedo ou via Express. A varinha funciona nas 3 areas Wizarding.",
-      photoFile: "Skylineof Wizarding World Ministry of Magic at night.jpg",
-      icon: "Wand2", accent: "#0f766e", accent2: "#0c2e2b", pos: { x: 80, y: 62 }, shape: "street",
-    },
-    {
-      id: "epic-darkuniverse", name: "Dark Universe", theme: "Universal Classic Monsters",
-      blurb: "Vila gotica de Darkmoor",
-      description: "Terror gotico ambientado na vila de Darkmoor, dedicado aos monstros classicos da Universal (Frankenstein, lobisomem e cia.).",
-      pois: [
-        { name: "Monsters Unchained: The Frankenstein Experiment", kind: "ride", intensity: "thrill", note: "dentro do Frankenstein Manor (ao fundo da praca)", xy: { x: 50, y: 28 } },
-        { name: "Curse of the Werewolf", kind: "ride", intensity: "thrill", note: "coaster giratorio multi-lancamento", xy: { x: 80, y: 44 } },
-        { name: "Darkmoor Monster Makeup Experience", kind: "experience", note: "maquiagem de monstro", xy: { x: 22, y: 42 } },
-        { name: "Vila de Darkmoor", kind: "landmark", note: "praca central da vila (o coracao de Darkmoor)", photoQ: "Dark Universe Darkmoor Epic Universe", xy: { x: 50, y: 54 } },
-        { name: "Das Stakehaus", kind: "dining", note: "steakhouse elogiadissimo", xy: { x: 32, y: 70 } },
-        { name: "Burning Blade Tavern", kind: "dining", xy: { x: 70, y: 70 } },
-      ],
-      tip: "Guarde para depois do por do sol — a atmosfera fica perfeita. Monsters Unchained e a headliner; Das Stakehaus e elogiadissimo.",
-      photoFile: "Frankenstein Manor Night Epic Universe.jpg",
-      icon: "Ghost", accent: "#166534", accent2: "#0a0a0a", pos: { x: 21, y: 30 }, shape: "loop",
-    },
-  ],
-};
-
-const PARKS: Park[] = [PARK_USF, PARK_IOA, PARK_EPIC];
-
-const ALL_LANDS: { land: Land; park: Park }[] = PARKS.flatMap((p) =>
-  p.lands.map((l) => ({ land: l, park: p }))
-);
 
 /* =================== CSS (animacoes, hover, scroll) ==================== */
 const CSS = `
@@ -1092,6 +619,114 @@ const SatelliteMap: React.FC<{
   );
 };
 
+/* ============= Mapa real de Orlando (home: todos os parques) ========== */
+/* Heuristica de "bate-volta": parques longe do centro de Orlando (ex: Busch
+   Gardens em Tampa) entram como day-trip — fora do enquadramento padrao. */
+const ORLANDO_CENTER: [number, number] = [28.45, -81.47];
+const isDayTrip = (p: Park): boolean =>
+  Math.abs(p.lat - ORLANDO_CENTER[0]) + Math.abs(p.lon - ORLANDO_CENTER[1]) > 0.4;
+
+const parkMarkerHtml = (park: Park, dayTrip: boolean): string => {
+  const tag = dayTrip
+    ? `<span style="margin-left:5px;color:#fbbf24;font-weight:700;">&#8599; day trip</span>`
+    : "";
+  return (
+    `<div style="display:flex;flex-direction:column;align-items:center;">` +
+      `<div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,${park.accent},${park.accent2});box-shadow:0 4px 12px rgba(0,0,0,.65),inset 0 0 0 2px rgba(255,255,255,.9);"></div>` +
+      `<div style="margin-top:4px;display:flex;align-items:center;white-space:nowrap;background:rgba(8,11,18,.85);border:1px solid rgba(255,255,255,.18);padding:3px 9px;border-radius:99px;font-family:Sora,system-ui,sans-serif;font-size:11.5px;font-weight:700;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.55);">` +
+        `${park.shortName}${tag}` +
+      `</div>` +
+    `</div>`
+  );
+};
+
+const OrlandoMap: React.FC<{ parks: Park[]; onOpen: (id: string) => void }> = ({ parks, onOpen }) => {
+  const elRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const markersRef = useRef<L.LayerGroup | null>(null);
+  const baseRef = useRef<L.TileLayer | null>(null);
+  const refRef = useRef<L.TileLayer | null>(null);
+  const [layer, setLayer] = useState<"sat" | "ruas">("sat");
+  const onOpenRef = useRef(onOpen); onOpenRef.current = onOpen;
+
+  const orlando = parks.filter((p) => !isDayTrip(p));
+  const dayTrips = parks.filter(isDayTrip);
+
+  // init do mapa (uma vez): enquadra os parques de Orlando
+  useEffect(() => {
+    if (!elRef.current || mapRef.current) return;
+    const map = L.map(elRef.current, { scrollWheelZoom: false, minZoom: 8, maxZoom: 17 });
+    baseRef.current = L.tileLayer(ESRI_SAT, { maxZoom: 19, attribution: ESRI_ATTR }).addTo(map);
+    refRef.current = L.tileLayer(ESRI_REF, { maxZoom: 19, opacity: 0.85 }).addTo(map);
+    markersRef.current = L.layerGroup().addTo(map);
+    mapRef.current = map;
+    const pts = (orlando.length ? orlando : parks).map((p) => [p.lat, p.lon] as [number, number]);
+    if (pts.length > 1) map.fitBounds(L.latLngBounds(pts).pad(0.35), { maxZoom: 12 });
+    else if (pts.length === 1) map.setView(pts[0], 12);
+    else map.setView(ORLANDO_CENTER, 11);
+    return () => { map.remove(); mapRef.current = null; markersRef.current = baseRef.current = refRef.current = null; };
+  }, []);
+
+  // troca satelite <-> ruas (igual ao SatelliteMap)
+  useEffect(() => {
+    const base = baseRef.current, ref = refRef.current, map = mapRef.current;
+    if (!base || !map) return;
+    if (layer === "sat") {
+      base.setUrl(ESRI_SAT); base.options.attribution = ESRI_ATTR;
+      if (ref) ref.addTo(map);
+    } else {
+      base.setUrl(OSM_STD); base.options.attribution = OSM_ATTR;
+      if (ref) map.removeLayer(ref);
+    }
+    map.attributionControl.removeAttribution(ESRI_ATTR);
+    map.attributionControl.removeAttribution(OSM_ATTR);
+    map.attributionControl.addAttribution(layer === "sat" ? ESRI_ATTR : OSM_ATTR);
+  }, [layer]);
+
+  // marcadores: 1 por parque (clique abre o parque)
+  useEffect(() => {
+    const group = markersRef.current; if (!group) return;
+    group.clearLayers();
+    parks.forEach((p) => {
+      const icon = L.divIcon({
+        html: parkMarkerHtml(p, isDayTrip(p)),
+        className: "uo-leaflet-marker", iconSize: [130, 54], iconAnchor: [65, 15],
+      });
+      L.marker([p.lat, p.lon], { icon }).on("click", () => onOpenRef.current(p.id)).addTo(group);
+    });
+  }, [parks]);
+
+  const flyAll = () => {
+    const map = mapRef.current; if (!map) return;
+    const pts = parks.map((p) => [p.lat, p.lon] as [number, number]);
+    if (pts.length) map.flyToBounds(L.latLngBounds(pts).pad(0.18));
+  };
+
+  return (
+    <div style={{ width: "100%", maxWidth: 760, margin: "0 auto 36px" }}>
+      <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 10", borderRadius: 24, overflow: "hidden", border: "1px solid rgba(255,255,255,.08)", background: "#0c1018" }}>
+        <div ref={elRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
+        <span style={{ position: "absolute", top: 12, left: 12, zIndex: 500, fontSize: 11, fontWeight: 600, color: "#fff", background: "rgba(8,11,18,.7)", padding: "5px 11px", borderRadius: 99, backdropFilter: "blur(4px)", pointerEvents: "none" }}>
+          🗺️ {layer === "sat" ? "Orlando · satélite real" : "Orlando · ruas"}
+        </span>
+        <button className="uo-btn" onClick={() => setLayer((m) => (m === "sat" ? "ruas" : "sat"))}
+          style={{ position: "absolute", top: 12, right: 12, zIndex: 500, display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11.5, fontWeight: 600, color: "#fff", background: "rgba(8,11,18,.7)", border: "1px solid rgba(255,255,255,.22)", padding: "6px 11px", borderRadius: 99, backdropFilter: "blur(4px)" }}>
+          <Layers size={13} /> {layer === "sat" ? "Ver ruas" : "Ver satélite"}
+        </button>
+        {dayTrips.length > 0 && (
+          <button className="uo-btn" onClick={flyAll}
+            style={{ position: "absolute", bottom: 12, right: 12, zIndex: 500, display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11.5, fontWeight: 600, color: "#fff", background: "rgba(8,11,18,.78)", border: "1px solid rgba(251,191,36,.45)", padding: "6px 11px", borderRadius: 99, backdropFilter: "blur(4px)" }}>
+            <Compass size={13} /> Ver {dayTrips[0].shortName} (Tampa)
+          </button>
+        )}
+      </div>
+      <p style={{ textAlign: "center", margin: "14px 0 0", fontSize: 12.5, color: "rgba(255,255,255,.45)" }}>
+        Toque num parque no mapa para abrir — ou escolha um card abaixo.
+      </p>
+    </div>
+  );
+};
+
 /* ===================== Mapa em LISTA ================================== */
 const ParkListView: React.FC<{ park: Park; isFav: (id: string) => boolean; onSelect: (l: Land) => void }> = ({ park, isFav, onSelect }) => (
   <div style={{ display: "grid", gap: 12, maxWidth: 760, margin: "0 auto", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))" }}>
@@ -1403,7 +1038,7 @@ const FavoritesDrawer: React.FC<{ favIds: string[]; onClose: () => void; onRemov
             <X size={18} color="#fff" />
           </button>
         </div>
-        <p style={{ fontSize: 12.5, color: "rgba(255,255,255,.5)", margin: "0 0 20px" }}>As regioes que voce e a Miris mais querem conhecer 💑</p>
+        <p style={{ fontSize: 12.5, color: "rgba(255,255,255,.5)", margin: "0 0 20px" }}>As regioes que voce mais quer conhecer</p>
 
         {items.length > 0 && (
           <button className="uo-btn" onClick={onItinerary} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "12px", borderRadius: 12, marginBottom: 20, fontSize: 14, fontWeight: 600, color: "#0b0e16", background: "linear-gradient(135deg,#22d3ee,#0891b2)", boxShadow: "0 8px 22px rgba(34,211,238,.28)" }}>
@@ -1414,7 +1049,7 @@ const FavoritesDrawer: React.FC<{ favIds: string[]; onClose: () => void; onRemov
         {items.length === 0 ? (
           <div style={{ textAlign: "center", padding: "40px 16px", color: "rgba(255,255,255,.45)" }}>
             <Heart size={40} color="rgba(255,255,255,.2)" style={{ margin: "0 auto 12px" }} />
-            <p style={{ fontSize: 13.5, lineHeight: 1.6 }}>Toque no coracao de uma regiao para adiciona-la aqui e montar o roteiro de voces.</p>
+            <p style={{ fontSize: 13.5, lineHeight: 1.6 }}>Toque no coracao de uma regiao para adiciona-la aqui e montar o seu roteiro.</p>
           </div>
         ) : (
           byPark.map((g) => (
@@ -1521,16 +1156,18 @@ const Home: React.FC<{ onOpen: (id: string) => void }> = ({ onOpen }) => (
     <div className="uo-fade" style={{ textAlign: "center", maxWidth: 680, margin: "0 auto 38px" }}>
       <span style={{ display: "inline-block", fontSize: 12, fontWeight: 600, letterSpacing: ".22em", textTransform: "uppercase", color: "rgba(255,255,255,.5)", marginBottom: 14 }}>Orlando · Florida</span>
       <h1 className="uo-display" style={{ margin: 0, fontSize: "clamp(44px, 9vw, 86px)", lineHeight: 0.9, color: "#fff" }}>
-        Explorador{" "}
-        <span style={{ background: "linear-gradient(135deg,#fbbf24,#10b981,#8b5cf6)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Universal</span>
+        Orlando{" "}
+        <span style={{ background: "linear-gradient(135deg,#fbbf24,#10b981,#8b5cf6)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Explorer</span>
       </h1>
       <p style={{ margin: "16px auto 0", fontSize: 15.5, lineHeight: 1.6, color: "rgba(255,255,255,.65)", maxWidth: 540 }}>
-        Os 3 parques tematicos, regiao por regiao. Abra um parque, escolha o mapa e explore cada land — atracoes, shows, restaurantes, marcos, lojas e experiencias, todos com fotos.
+        Os parques tematicos de Orlando, regiao por regiao. Abra um parque, escolha o mapa e explore cada land — atracoes, shows, restaurantes, marcos, lojas e experiencias, todos com fotos.
       </p>
       <p style={{ margin: "14px 0 0", fontSize: 13, color: "rgba(255,255,255,.4)" }}>
-        Feito para <strong style={{ color: "rgba(255,255,255,.72)" }}>Gabriel &amp; Miris</strong> explorarem juntos 💑
+        Filas ao vivo, fotos reais e dicas de cada regiao — para qualquer viagem a Orlando.
       </p>
     </div>
+
+    <OrlandoMap parks={PARKS} onOpen={onOpen} />
 
     <div style={{ display: "grid", gap: 18, gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))" }}>
       {PARKS.map((p, i) => (
@@ -1550,7 +1187,7 @@ const itineraryGroups = (favIds: string[]): { park: Park; lands: Land[] }[] =>
     .map((g) => ({ ...g, lands: [...g.lands].sort((a, b) => Number(hasThrill(b)) - Number(hasThrill(a))) }));
 
 const buildItineraryText = (groups: { park: Park; lands: Land[] }[]): string => {
-  const out: string[] = ["ROTEIRO UNIVERSAL ORLANDO — Gabriel & Miris", ""];
+  const out: string[] = ["ROTEIRO ORLANDO", ""];
   groups.forEach((g, i) => {
     out.push(`DIA ${i + 1} · ${g.park.name}`);
     g.lands.forEach((l) => {
@@ -1560,7 +1197,7 @@ const buildItineraryText = (groups: { park: Park; lands: Land[] }[]): string => 
     });
     out.push("");
   });
-  out.push("Gerado pelo Explorador Universal Orlando.");
+  out.push("Gerado pelo Orlando Explorer.");
   return out.join("\n");
 };
 
@@ -1647,7 +1284,7 @@ const ItineraryView: React.FC<{ favIds: string[]; onClose: () => void; onOpenLan
               {copied ? <><Check size={16} /> Roteiro copiado!</> : <><Copy size={16} /> Copiar roteiro (texto)</>}
             </button>
             <p style={{ fontSize: 11, color: "rgba(255,255,255,.35)", textAlign: "center", lineHeight: 1.5 }}>
-              1 parque = 1 dia. Toque em uma regiao para abrir os detalhes. Sem horarios oficiais — confira o app da Universal antes da viagem.
+              1 parque = 1 dia. Toque em uma regiao para abrir os detalhes. Sem horarios oficiais — confira o app oficial do parque antes da viagem.
             </p>
           </>
         )}
@@ -1754,7 +1391,7 @@ export default function App() {
               <MapIcon size={18} color="#fff" />
             </span>
             <span style={{ textAlign: "left", lineHeight: 1 }}>
-              <span className="uo-display" style={{ display: "block", fontSize: 17, color: "#fff", letterSpacing: ".04em" }}>UNIVERSAL ORLANDO</span>
+              <span className="uo-display" style={{ display: "block", fontSize: 17, color: "#fff", letterSpacing: ".04em" }}>ORLANDO EXPLORER</span>
               <span style={{ display: "block", fontSize: 10, color: "rgba(255,255,255,.45)", letterSpacing: ".2em", textTransform: "uppercase", marginTop: 2 }}>Explorador de Parques</span>
             </span>
           </button>
@@ -1775,7 +1412,7 @@ export default function App() {
 
       <footer style={{ position: "relative", zIndex: 2, borderTop: "1px solid rgba(255,255,255,.07)", padding: "20px 18px" }}>
         <p style={{ margin: "0 auto", fontSize: 11.5, color: "rgba(255,255,255,.4)", lineHeight: 1.6, maxWidth: 720, textAlign: "center" }}>
-          Foto aérea via <a className="uo-link" href="https://www.esri.com/" target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,.6)" }}>Esri World Imagery</a> · mapa de ruas <a className="uo-link" href="https://www.openstreetmap.org" target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,.6)" }}>OpenStreetMap</a> · fotos das atrações <a className="uo-link" href="https://en.wikipedia.org" target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,.6)" }}>Wikipedia</a>/<a className="uo-link" href="https://commons.wikimedia.org" target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,.6)" }}>Wikimedia Commons</a>. Filas em tempo real <strong style={{ color: "rgba(255,255,255,.55)", fontWeight: 600 }}>Powered by <a className="uo-link" href="https://queue-times.com/" target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,.7)" }}>Queue-Times.com</a></strong>. Mapas oficiais da Universal sao protegidos por direitos autorais e nao sao reproduzidos — o mapa ilustrado e arte original. Confira horarios e fechamentos no app oficial antes da viagem.
+          Foto aérea via <a className="uo-link" href="https://www.esri.com/" target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,.6)" }}>Esri World Imagery</a> · mapa de ruas <a className="uo-link" href="https://www.openstreetmap.org" target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,.6)" }}>OpenStreetMap</a> · fotos das atrações <a className="uo-link" href="https://en.wikipedia.org" target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,.6)" }}>Wikipedia</a>/<a className="uo-link" href="https://commons.wikimedia.org" target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,.6)" }}>Wikimedia Commons</a>. Filas em tempo real <strong style={{ color: "rgba(255,255,255,.55)", fontWeight: 600 }}>Powered by <a className="uo-link" href="https://queue-times.com/" target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,.7)" }}>Queue-Times.com</a></strong>. Mapas oficiais dos parques sao protegidos por direitos autorais e nao sao reproduzidos — o mapa ilustrado e arte original. Confira horarios e fechamentos no app oficial antes da viagem.
         </p>
       </footer>
 
