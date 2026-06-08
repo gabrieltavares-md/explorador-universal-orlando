@@ -37,6 +37,7 @@ export const PARK_SW: Park = {
         { name: "Spice Mill", kind: "dining", note: "hamburgueres e wraps com tempero caribenho" },
       ],
       tip: "Kraken e o coaster mais radical da area — armarios sao obrigatorios para itens soltos. Na Journey to Atlantis voce molha: deixe a mochila no armario ou leve poncho.",
+      photoFile: "Journey to Atlantis (SeaWorld Orlando) 1.jpg",
       icon: "Anchor", accent: "#1d4ed8", accent2: "#1e1b4b", pos: { x: 50, y: 16 },
     },
     {
@@ -53,6 +54,7 @@ export const PARK_SW: Park = {
         { name: "Seafire Grill", kind: "dining", note: "wraps e saladas em clima tropical" },
       ],
       tip: "Manta corre baixo e rasante na agua — sente na primeira fila para a melhor sensacao de voo. Cheque o horario do Dolphin Adventures no app e chegue 15 min antes para pegar lugar.",
+      photoFile: "Manta (SeaWorld Orlando) 2023 1.jpg",
       icon: "Waves", accent: "#0891b2", accent2: "#0e7490", pos: { x: 13, y: 50 },
     },
     {
@@ -66,6 +68,7 @@ export const PARK_SW: Park = {
         { name: "Glacial Collection", kind: "shop", note: "pelucias e mercadoria de pinguins" },
       ],
       tip: "O habitat dos pinguins e mantido bem frio (~2 C) — leve um casaco leve mesmo no calor da Florida. Penguin Trek e a porta de entrada perfeita ao mundo dos coasters para criancas.",
+      photoFile: "Penguin Trek 1.jpg",
       icon: "Snowflake", accent: "#38bdf8", accent2: "#0369a1", pos: { x: 28, y: 28 },
     },
     {
@@ -81,6 +84,7 @@ export const PARK_SW: Park = {
         { name: "The Spice Mill / Voyager's", kind: "shop", note: "lojas de artesanato e suvenires da vila" },
       ],
       tip: "Otima area para uma pausa de almoco com vista para o lago. O show do Clyde & Seamore e curto e divertido para todas as idades — chegue cedo, pois as primeiras fileiras viram 'zona de respingo'.",
+      photoFile: "Sea Lion & Otter Stadium.jpg",
       icon: "Ship", accent: "#0d9488", accent2: "#134e4a", pos: { x: 32, y: 70 },
     },
     {
@@ -96,6 +100,7 @@ export const PARK_SW: Park = {
         { name: "Shark Reef Gifts", kind: "shop", note: "mercadoria tematica de tubarões" },
       ],
       tip: "Mako e o headliner: pegue logo no rope drop, quando a fila ainda esta curta. Para jantar diferente, reserve o Sharks Underwater Grill — voce come de frente para o aquario de tubarões.",
+      photoFile: "Mako (SeaWorld Orlando) 1.jpg",
       icon: "Fish", accent: "#0369a1", accent2: "#082f49", pos: { x: 87, y: 50 },
     },
     {
@@ -112,6 +117,7 @@ export const PARK_SW: Park = {
         { name: "Altitude Burgers", kind: "dining", note: "hamburgueres perto da entrada do Ice Breaker" },
       ],
       tip: "No Pipeline voce anda em PE — sensacao unica, mas avalie se as criancas alcancam a altura minima. Cheque o horario do Orca Encounter cedo: e o show de maior publico e a arquibancada lota.",
+      photoFile: "Ice Breaker (SeaWorld Orlando) 1.jpg",
       icon: "Waves", accent: "#1e40af", accent2: "#0c4a6e", pos: { x: 70, y: 24 },
     },
     {
@@ -128,6 +134,7 @@ export const PARK_SW: Park = {
         { name: "Rua da Vila Sésamo (desfile)", kind: "landmark", note: "fachadas e desfile diario com os personagens", photoQ: "Sesame Street Land SeaWorld Orlando" },
       ],
       tip: "Leve roupa extra: a area de agua molha de verdade. Confira o horario do desfile da Vila Sésamo no app — e o ponto alto para os pequenos encontrarem o Elmo e a turma.",
+      photoFile: "Sunny Day Carousel at SeaWorld Orlando.jpg",
       icon: "Drama", accent: "#16a34a", accent2: "#a16207", pos: { x: 84, y: 24 },
     },
   ],

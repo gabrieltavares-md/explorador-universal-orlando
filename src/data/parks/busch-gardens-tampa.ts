@@ -39,6 +39,7 @@ export const PARK_BG: Park = {
         { name: "Garden Gate Cafe", kind: "dining", note: "refeicoes completas (buffet)" },
       ],
       tip: "Otima area para descansar do calor e do volume de gente. Lory Landing encanta as criancas — leve o nectar para os lorikeets.",
+      photoFile: "Lory Landing bird sanctuary Busch Gardens Tampa.jpg",
       icon: "Bird", accent: "#15803d", accent2: "#14532d", pos: { x: 24, y: 80 },
     },
     {
@@ -55,6 +56,7 @@ export const PARK_BG: Park = {
         { name: "Bert & Ernie's Watering Hole", kind: "experience", note: "play aquatico — traga roupa de banho" },
       ],
       tip: "Traga troca de roupa para o play aquatico. Confira os horarios de encontro com os personagens da Vila Sesamo.",
+      photoFile: "Sesame Street Safari of Fun Busch Gardens Tampa (1).jpg",
       icon: "FerrisWheel", accent: "#eab308", accent2: "#a16207", pos: { x: 38, y: 64 },
     },
     {
@@ -69,6 +71,7 @@ export const PARK_BG: Park = {
         { name: "Stanleyville Marketplace", kind: "shop", note: "lembrancas e artigos africanos" },
       ],
       tip: "Na SheiKra, peca a fileira da frente para a queda vertical sem nada na frente. Ela molha quem assiste perto do splashdown.",
+      photoFile: "SheikraBuschGardens.jpg",
       icon: "Droplets", accent: "#0e7490", accent2: "#155e75", pos: { x: 16, y: 46 },
     },
     {
@@ -98,6 +101,7 @@ export const PARK_BG: Park = {
         { name: "Jungle Flyers", kind: "ride", intensity: "family", note: "tirolesa suspensa (sazonal)" },
       ],
       tip: "Os tratadores costumam fazer enriquecimento dos tigres em horarios fixos — vale conferir o app para ver de perto.",
+      photoFile: "Tiger habitat Jungala Busch Gardens Tampa.jpg",
       icon: "Cat", accent: "#ca8a04", accent2: "#713f12", pos: { x: 33, y: 38 },
     },
     {
@@ -113,6 +117,7 @@ export const PARK_BG: Park = {
         { name: "Twisted Tails Pretzels", kind: "dining", note: "pretzels e petiscos" },
       ],
       tip: "Falcon's Fury inclina voce 90° para baixo antes de soltar — nao e para quem teme altura. Phoenix Rising e otima introducao a coasters invertidos.",
+      photoFile: "Falcon's Fury in Pantopia.jpg",
       icon: "Tent", accent: "#ea580c", accent2: "#9a3412", pos: { x: 45, y: 44 },
     },
     {
@@ -145,6 +150,7 @@ export const PARK_BG: Park = {
         { name: "Kenya Kanteen", kind: "dining", note: "lanches rapidos" },
       ],
       tip: "Pegue o Serengeti Express aqui para um circuito completo pela savana — otimo para descansar as pernas e ver animais.",
+      photoFile: "Myombe Reserve Busch Gardens Tampa.jpg",
       icon: "Trees", accent: "#65a30d", accent2: "#3f6212", pos: { x: 64, y: 50 },
     },
     {
@@ -159,6 +165,7 @@ export const PARK_BG: Park = {
         { name: "Sahara Trading Company", kind: "shop", note: "loja tematica egipcia" },
       ],
       tip: "Montu so libera mochilas e itens soltos nos armarios. Sente na frente para sentir as inversoes da B&M em cheio.",
+      photoFile: "Busch Gardens Tampa Bay - Montu.jpg",
       icon: "Landmark", accent: "#0891b2", accent2: "#155e75", pos: { x: 76, y: 66 },
     },
   ],

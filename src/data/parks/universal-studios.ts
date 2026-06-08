@@ -70,6 +70,7 @@ export const PARK_USF: Park = {
         { name: "San Francisco Pastry Co.", kind: "dining" },
       ],
       tip: "Melhor lugar para um jantar com vista da lagoa — Lombard's e o destaque.",
+      photoFile: "San Francisco themed area May 2023.JPG",
       icon: "Ship", accent: "#0ea5e9", accent2: "#0c4a6e", pos: { x: 26, y: 20 },
     },
     {
@@ -119,6 +120,7 @@ export const PARK_USF: Park = {
         { name: "Bumblebee Man's Taco Truck", kind: "dining" },
       ],
       tip: "Para fas da serie: coma no Fast Food Boulevard e peca um Flaming Moe no Moe's Tavern.",
+      photoFile: "SimpsonsRide - Florida.jpg",
       icon: "Donut", accent: "#f59e0b", accent2: "#1e3a8a", pos: { x: 88, y: 50 },
     },
     {

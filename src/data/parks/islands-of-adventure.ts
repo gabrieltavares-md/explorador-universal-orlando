@@ -67,6 +67,7 @@ export const PARK_IOA: Park = {
         { name: "Portao do templo (Skull Island)", kind: "landmark", note: "o portao monumental de entrada", photoQ: "Skull Island Reign of Kong temple entrance" },
       ],
       tip: "Pode assustar criancas pequenas (criaturas e sustos). Avalie antes de entrar com os pequenos.",
+      photoFile: "Skull Island Entrance (38111809136).jpg",
       icon: "Skull", accent: "#3f3f46", accent2: "#18181b", pos: { x: 26, y: 18 },
     },
     {

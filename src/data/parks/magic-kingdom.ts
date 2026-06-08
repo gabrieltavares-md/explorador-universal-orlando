@@ -40,6 +40,7 @@ export const PARK_MK: Park = {
         { name: "Pirates Bazaar", kind: "shop", note: "tematica pirata na saida da atracao" },
       ],
       tip: "Pegue Pirates of the Caribbean ou Jungle Cruise cedo. Nao saia da Adventureland sem provar o Dole Whip do Aloha Isle.",
+      photoFile: "Adventureland at Magic Kingdom.jpg",
       icon: "Ship", accent: "#15803d", accent2: "#854d0e", pos: { x: 22, y: 66 }, shape: "loop",
     },
     {
@@ -55,6 +56,7 @@ export const PARK_MK: Park = {
         { name: "Frontier Trading Post", kind: "shop", note: "chapeus, pins e itens do oeste" },
       ],
       tip: "Tiana's Bayou Adventure molha — guarde o celular. Big Thunder e otimo ao entardecer, com a montanha vermelha contra o ceu.",
+      photoFile: "Big Thunder Mountain at Magic Kingdom 01.jpg",
       icon: "Mountain", accent: "#c2410c", accent2: "#7c2d12", pos: { x: 18, y: 38 }, shape: "loop",
     },
     {
@@ -70,6 +72,7 @@ export const PARK_MK: Park = {
         { name: "Sleepy Hollow", kind: "dining", note: "famoso pelos waffle sandwiches e funnel cakes" },
       ],
       tip: "Haunted Mansion e imperdivel e raramente assusta criancas (e mais comica que aterrorizante). O Sleepy Hollow tem os melhores funnel cakes do parque.",
+      photoFile: "The Haunted Mansion (Magic Kingdom, Walt Disney World).jpg",
       icon: "Ghost", accent: "#6d28d9", accent2: "#3730a3", pos: { x: 38, y: 26 }, shape: "loop",
     },
     {
@@ -88,6 +91,7 @@ export const PARK_MK: Park = {
         { name: "Be Our Guest Restaurant", kind: "dining", note: "jantar no castelo da Fera (reserva concorrida)" },
       ],
       tip: "Seven Dwarfs Mine Train e o no 1 do rope drop — va direto na abertura ou reserve o Lightning Lane. Be Our Guest exige reserva com semanas de antecedencia.",
+      photoFile: "Seven Dwarfs Mine Train.jpg",
       icon: "Castle", accent: "#db2777", accent2: "#86198f", pos: { x: 50, y: 22 }, shape: "loop",
     },
     {
@@ -105,6 +109,7 @@ export const PARK_MK: Park = {
         { name: "Cosmic Ray's Starlight Cafe", kind: "dining", note: "balcao com Sonny Eclipse ao piano" },
       ],
       tip: "TRON exige fila virtual ou Lightning Lane (sem fila padrao) — entre no app na abertura para garantir o boarding group. Space Mountain rende mais cedo ou no fim da noite.",
+      photoFile: "Magic Kingdom Space Mountain.jpg",
       icon: "Rocket", accent: "#2563eb", accent2: "#5b21b6", pos: { x: 78, y: 40 }, shape: "loop",
     },
   ],

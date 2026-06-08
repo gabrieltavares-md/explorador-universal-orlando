@@ -103,6 +103,7 @@ export const PARK_HS: Park = {
         { name: "Red Carpet Dreams (meet & greet)", kind: "experience", note: "encontro com Mickey, Minnie e estrelas", queue: "Meet Disney Stars at Red Carpet Dreams", xy: { x: 50, y: 68 } },
       ],
       tip: "Area nova de 2026 — otima para descansar do sol em shows com ar-condicionado nas horas mais quentes. Walt Disney Presents quase nunca tem fila e e um doce para fas da historia da Disney.",
+      photoFile: "Animation Courtyard - DHS.jpg",
       icon: "Drama", accent: "#7c3aed", accent2: "#312e81", pos: { x: 50, y: 44 }, shape: "loop",
     },
     {

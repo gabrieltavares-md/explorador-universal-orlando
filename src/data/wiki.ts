@@ -49,4 +49,5 @@ export const LAND_WIKI: Record<string, string> = {
   "ioa-toonlagoon": "Toon Lagoon",
   "ioa-lostcontinent": "The Lost Continent (Islands of Adventure)",
   "ioa-seuss": "Seuss Landing",
+  "usf-dreamworks": "DreamWorks Animation", // sem foto livre no Commons — usa imagem do artigo
 };

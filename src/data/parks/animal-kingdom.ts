@@ -21,6 +21,7 @@ export const PARK_AK: Park = {
         { name: "Garden Gate Gifts", kind: "shop", note: "loja de conveniencia logo na entrada", xy: { x: 28, y: 30 } },
       ],
       tip: "Nao atravesse correndo. Chegue cedo (rope drop) e baixe o app My Disney Experience para mapa, GPS e filas em tempo real.",
+      photoFile: "Ara macao in the Oasis Exhibits at Disney's Animal Kingdom.jpg",
       icon: "Trees", accent: "#15803d", accent2: "#14532d", pos: { x: 50, y: 86 }, shape: "street",
     },
     {
@@ -85,6 +86,7 @@ export const PARK_AK: Park = {
         { name: "Wildlife Express Train (estacao)", kind: "ride", intensity: "family", note: "o trem que liga a area a Africa", xy: { x: 50, y: 76 } },
       ],
       tip: "So vale a pena com tempo de sobra ou com criancas. O trem e parte da experiencia — passa pelos bastidores dos recintos da savana.",
+      photoFile: "Wildlife Express Train Coaches at Conservation Station.jpg",
       icon: "Bird", accent: "#0d9488", accent2: "#134e4a", pos: { x: 40, y: 8 }, shape: "loop",
     },
     {
@@ -114,6 +116,7 @@ export const PARK_AK: Park = {
         { name: "Pueblo Esperanza", kind: "landmark", note: "vila tematica latino-americana (canteiro de obras ate ~2027)", xy: { x: 50, y: 64 } },
       ],
       tip: "Area em obras: nao da para visitar ainda. Acompanhe o app — a abertura esta prevista para 2027 e deve trazer as primeiras atracoes Disney de IP do parque nessa regiao.",
+      photoFile: "DinolandEntrance.jpg",
       icon: "Landmark", accent: "#ea580c", accent2: "#9a3412", pos: { x: 70, y: 76 }, shape: "loop",
     },
   ],

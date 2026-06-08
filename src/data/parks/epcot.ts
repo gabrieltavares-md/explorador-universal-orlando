@@ -72,6 +72,7 @@ export const PARK_EPCOT: Park = {
         { name: "Plaza de los Amigos", kind: "shop", note: "mercado coberto de artesanato mexicano", xy: { x: 50, y: 70 } },
       ],
       tip: "Entre na piramide mesmo sem fazer a ride — o mercado interno e a margarita da La Cava valem a parada.",
+      photoFile: "Mexico at EPCOT.jpg",
       icon: "Landmark", accent: "#ea580c", accent2: "#7c2d12", pos: { x: 30, y: 50 }, shape: "loop",
     },
     {
@@ -86,6 +87,7 @@ export const PARK_EPCOT: Park = {
         { name: "Kringla Bakeri Og Kafe", kind: "dining", note: "padaria nordica — prove o School Bread", xy: { x: 60, y: 66 } },
       ],
       tip: "Frozen Ever After e a fila mais longa do World Showcase — pegue Lightning Lane ou va logo na abertura do anel. O School Bread da Kringla e imperdivel.",
+      photoFile: "Norway Showcase, Epcot (6068562444).jpg",
       icon: "Snowflake", accent: "#0ea5e9", accent2: "#1e40af", pos: { x: 42, y: 32 }, shape: "loop",
     },
     {
@@ -100,6 +102,7 @@ export const PARK_EPCOT: Park = {
         { name: "House of the Whispering Willows", kind: "experience", note: "galeria de arte e exposicoes chinesas", xy: { x: 50, y: 70 } },
       ],
       tip: "O Templo do Ceu rende a melhor foto do anel ao entardecer. Acompanhe a programacao de artistas de rua — os acrobatas sao otimos.",
+      photoFile: "China pavilion at Epcot.jpg",
       icon: "Landmark", accent: "#dc2626", accent2: "#7f1d1d", pos: { x: 50, y: 24 }, shape: "loop",
     },
     {
@@ -115,6 +118,7 @@ export const PARK_EPCOT: Park = {
         { name: "Das Kaufhaus", kind: "shop", note: "artigos alemaes e canecas de cerveja", xy: { x: 68, y: 68 } },
       ],
       tip: "O caramelo quente da Karamell-Kuche e um dos melhores snacks do anel. Procure a maquete de trem ao lado externo — passa despercebida.",
+      photoFile: "World Showcase Germany.jpg",
       icon: "Building2", accent: "#ca8a04", accent2: "#422006", pos: { x: 58, y: 24 }, shape: "loop",
     },
     {
@@ -129,6 +133,7 @@ export const PARK_EPCOT: Park = {
         { name: "Enoteca Castello", kind: "shop", note: "vinhos e artigos italianos", xy: { x: 38, y: 70 } },
       ],
       tip: "Via Napoli tem uma das melhores pizzas dos parques — vale reserva. O gelato e parada certa no calor.",
+      photoFile: "World Showcase Italy 01.jpg",
       icon: "Landmark", accent: "#b91c1c", accent2: "#166534", pos: { x: 66, y: 30 }, shape: "loop",
     },
     {
@@ -144,6 +149,7 @@ export const PARK_EPCOT: Park = {
         { name: "American Heritage Gallery", kind: "experience", note: "galeria rotativa de arte e historia dos EUA", xy: { x: 64, y: 66 } },
       ],
       tip: "Cheque os horarios do Voices of Liberty no foyer — a acustica e impressionante. O America Gardens recebe shows musicais nos festivais.",
+      photoFile: "The American Adventure, Epcot (6068014761).jpg",
       icon: "Landmark", accent: "#1d4ed8", accent2: "#7f1d1d", pos: { x: 50, y: 76 }, shape: "loop",
     },
     {
@@ -174,6 +180,7 @@ export const PARK_EPCOT: Park = {
         { name: "Medina (mercado)", kind: "shop", note: "bazar de tapetes, lampadas e fez", xy: { x: 64, y: 66 } },
       ],
       tip: "Perca-se de proposito na medina — os detalhes dos mosaicos sao reais e feitos a mao. Otimo pavilhao para almocar fora do horario de pico.",
+      photoFile: "Morocco Pavilion (32272553154).jpg",
       icon: "Landmark", accent: "#b45309", accent2: "#7c2d12", pos: { x: 60, y: 76 }, shape: "loop",
     },
     {
@@ -189,6 +196,7 @@ export const PARK_EPCOT: Park = {
         { name: "L'Artisan des Glaces", kind: "dining", note: "sorveteria artesanal francesa", xy: { x: 64, y: 66 } },
       ],
       tip: "Remy's tambem usa Lightning Lane e fila virtual em dias cheios. A patisserie Les Halles e parada obrigatoria — chegue antes da fila do almoco.",
+      photoFile: "Epcot - France pavilion - cropped.jpg",
       icon: "Landmark", accent: "#1e40af", accent2: "#9d174d", pos: { x: 50, y: 70 }, shape: "loop",
     },
     {
@@ -204,6 +212,7 @@ export const PARK_EPCOT: Park = {
         { name: "The Toy Soldier", kind: "shop", note: "brinquedos e artigos do Reino Unido", xy: { x: 64, y: 68 } },
       ],
       tip: "Reserve a varanda do Rose & Crown para assistir ao Luminous a beira da lagoa. O fish & chips do Yorkshire e classico para comer no jardim.",
+      photoFile: "United Kingdom Showcase, Epcot (6068560412).jpg",
       icon: "Landmark", accent: "#1e3a8a", accent2: "#7f1d1d", pos: { x: 40, y: 76 }, shape: "loop",
     },
     {
